@@ -28,6 +28,24 @@ class ListInvoices extends ListRecords
         ];
     }
 
+    public function getDefaultActiveTab(): string | int | null
+    {
+        return 'today';
+    }
+
+    public function updatedActiveTab(): void
+    {
+        parent::updatedActiveTab();
+
+        if (is_array($this->tableFilters) && isset($this->tableFilters['invoice_filter'])) {
+            $this->tableFilters['invoice_filter']['created_from'] = null;
+            $this->tableFilters['invoice_filter']['created_to'] = null;
+        }
+
+        $this->removeTableFilter('invoice_filter', 'created_from', isRemovingAllFilters: true);
+        $this->removeTableFilter('invoice_filter', 'created_to');
+    }
+
     public function getTabs(): array
     {
         return [

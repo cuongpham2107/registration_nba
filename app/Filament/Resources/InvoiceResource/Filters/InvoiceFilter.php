@@ -50,7 +50,6 @@ class InvoiceFilter extends Filter
                     ->native(true)
                     ->prefixIcon('heroicon-o-calendar')
                     ->format('d/m/Y')
-                    ->default(Carbon::now('Asia/Ho_Chi_Minh'))
                     ->columnSpan(1),
 
                 DatePicker::make('created_to')

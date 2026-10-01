@@ -45,6 +45,7 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->colors([
                 'primary' => Color::Indigo,
+                'purple' => Color::Purple,
             ])
             // ->font('Roboto', provider: LocalFontProvider::class)
             ->brandName('ASG')
