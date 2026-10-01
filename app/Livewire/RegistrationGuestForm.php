@@ -307,6 +307,7 @@ class RegistrationGuestForm extends Component implements HasForms
                                 ->options([
                                     'CCCD' => 'CCCD',
                                     'CMND' => 'CMND',
+                                    'phone' => 'Số điện thoại',
                                     'Hộ chiếu' => 'Hộ chiếu',
                                     'Bằng lái xe' => 'Bằng lái xe',
                                     'Khác' => 'Khác',

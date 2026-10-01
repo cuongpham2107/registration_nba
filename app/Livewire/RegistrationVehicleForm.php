@@ -419,7 +419,7 @@ class RegistrationVehicleForm extends Component implements HasForms
                     ->label('Danh sách phụ xe')
                     ->headers([
                         Header::make('name')->label('Tên phụ xe')->width('200px'),
-                        Header::make('papers')->label('Giấy tờ (CCCD/CMND)'),
+                        Header::make('papers')->label('Số điện thoại'),
                     ])
                     ->schema([
                         TextInput::make('name')
@@ -431,10 +431,12 @@ class RegistrationVehicleForm extends Component implements HasForms
                             ->extraAttributes(['class' => '!bg-gray-100 dark:!bg-gray-700 dark:!text-white dark:!border-gray-600'])
                             ->maxLength(255),
                         TextInput::make('papers')
-                            ->label('Giấy tờ')
+                            ->label('Số điện thoại')
+                            ->placeholder('Nhập số điện thoại phụ xe')
+                            ->tel()
                             ->required()
                             ->validationMessages([
-                                'required' => 'Giấy tờ phụ xe không được để trống.',
+                                'required' => 'Số điện thoại phụ xe không được để trống.',
                             ])
                             ->extraAttributes(['class' => '!bg-gray-100 dark:!bg-gray-700 dark:!text-white dark:!border-gray-600'])
                             ->maxLength(255),

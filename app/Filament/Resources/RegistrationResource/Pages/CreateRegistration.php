@@ -17,7 +17,7 @@ class CreateRegistration extends CreateRecord
             $this->record->customers()->create([
                 'name' => $this->data['customer_name'] ?? '',
                 'papers' => $this->data['papers'] ?? '',
-                'type' => $this->data['paper_type'] ?? 'CCCD',
+                'type' => $this->data['paper_type'] ?? 'phone',
                 'areas' => $this->data['areas'] ?? [],
                 'license_plate' => $this->data['bks'] ?? '',
             ]);

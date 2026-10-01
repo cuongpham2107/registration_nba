@@ -158,7 +158,7 @@ class RegistrationController extends Controller
 
             $record = RegisterDirectly::create([
                 'name' => $registration->driver_name.' | '.$registration->name,
-                'papers' => $registration->driver_id_card ?? '',
+                'papers' => $registration->driver_phone ?: ($registration->driver_id_card ?? ''),
                 'address' => '',
                 'bks' => $registration->vehicle_number ?? '',
                 'fee_id' => $registration->fee_id ?: null,

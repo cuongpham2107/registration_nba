@@ -141,7 +141,7 @@ class RegisterDirectlyResource extends Resource implements HasShieldPermissions
                                     ->label('Danh sách phụ xe')
                                     ->headers([
                                         Header::make('name')->label('Tên phụ xe'),
-                                        Header::make('papers')->label('Giấy tờ'),
+                                        Header::make('papers')->label('Số điện thoại'),
                                     ])
                                     ->schema([
                                         Forms\Components\TextInput::make('name')
@@ -149,7 +149,9 @@ class RegisterDirectlyResource extends Resource implements HasShieldPermissions
                                             ->required()
                                             ->maxLength(255),
                                         Forms\Components\TextInput::make('papers')
-                                            ->label('Giấy tờ')
+                                            ->label('Số điện thoại')
+                                            ->placeholder('Nhập số điện thoại')
+                                            ->tel()
                                             ->required()
                                             ->maxLength(255),
                                     ])

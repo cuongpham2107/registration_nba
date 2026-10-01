@@ -22,7 +22,7 @@ class CustomerImporter implements ToModel, WithHeadingRow
        return new Customer([
             'name' => $row['name'] ?? null,
             'papers' => $row['papers'] ?? null,
-            'type' => $row['type'] ?? null,
+            'type' => !empty($row['type']) ? $row['type'] : 'phone',
             'areas' => $areas, // Sử dụng 'areas' và là array
             'license_plate' => $row['license_plate'] ?? null,
             'note' => $row['note'] ?? null,

@@ -12,6 +12,10 @@ class Customer extends Model
      * The attributes that are mass assignable.
      */
     protected $guarded = [];
+
+    protected $attributes = [
+        'type' => 'phone',
+    ];
     
     public function registration()
     {

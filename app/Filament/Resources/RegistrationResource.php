@@ -199,7 +199,7 @@ class RegistrationResource extends Resource implements HasShieldPermissions
                     ->label('')
                     ->headers([
                         Header::make('Tên khách')->width('200px'),
-                        Header::make('Số giấy tờ')->width('180px'),
+                        Header::make('Số điện thoại')->width('180px'),
                         Header::make('Loại giấy tờ')->width('100px'),
                         Header::make('Khu vực')->width('250px'),
                         Header::make('Biển số')->width('100px'),
@@ -210,10 +210,13 @@ class RegistrationResource extends Resource implements HasShieldPermissions
                             ->label('Tên khách')
                             ->required(),
                         Forms\Components\TextInput::make('papers')
-                            ->label('Số giấy tờ')
+                            ->label('Số điện thoại')
+                            ->placeholder('Nhập số điện thoại')
+                            ->tel()
                             ->required(),
                         Forms\Components\TextInput::make('type')
                             ->label('Loại giấy tờ')
+                            ->default('phone')
                             ->required(),
                         Forms\Components\Select::make('areas')
                             ->label('Khu vực')

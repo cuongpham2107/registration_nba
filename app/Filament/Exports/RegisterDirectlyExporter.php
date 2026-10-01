@@ -27,7 +27,7 @@ class RegisterDirectlyExporter extends Exporter
             ExportColumn::make('name')
                 ->label('Họ và tên'),
             ExportColumn::make('papers')
-                ->label('Số CCCD'),
+                ->label('Số giấy tờ / SĐT'),
             ExportColumn::make('address')
                 ->label('Địa chỉ'),
             ExportColumn::make('bks')

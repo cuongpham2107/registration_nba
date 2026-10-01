@@ -61,7 +61,7 @@ class ImportCustomersAction
                         $importedCustomers[] = [
                             'name' => $row[0] ?? '',
                             'papers' => $row[1] ?? '',
-                            'type' => $row[2] ?? '',
+                            'type' => !empty($row[2]) ? $row[2] : 'phone',
                             'areas' => $areas,
                             'license_plate' => $row[4] ?? '',
                             'note' => $row[5] ?? '',

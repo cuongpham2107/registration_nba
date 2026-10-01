@@ -187,7 +187,7 @@ class RegistrationVehicleResource extends Resource
                         ->relationship('customers')
                         ->headers([
                             Header::make('name')->label('Tên phụ xe'),
-                            Header::make('papers')->label('Giấy tờ'),
+                            Header::make('papers')->label('Số điện thoại'),
                         ])
                         ->schema([
                             TextInput::make('name')
@@ -195,7 +195,9 @@ class RegistrationVehicleResource extends Resource
                                 ->required()
                                 ->maxLength(255),
                             TextInput::make('papers')
-                                ->label('Giấy tờ')
+                                ->label('Số điện thoại')
+                                ->placeholder('Nhập số điện thoại')
+                                ->tel()
                                 ->required()
                                 ->maxLength(255),
                         ])

@@ -88,10 +88,10 @@
                         </tr>
                         <tr>
                             <th style="color:#667eea;text-align:left;padding:10px 8px;background:#f3f6fd;font-weight:600;">Giấy tờ</th>
-                            <td style="padding:10px 8px;">{{ $staff['type'] }}</td>
+                            <td style="padding:10px 8px;">{{ $staff['type'] === 'phone' ? 'Số điện thoại' : $staff['type'] }}</td>
                         </tr>
                         <tr>
-                            <th style="color:#667eea;text-align:left;padding:10px 8px;background:#f3f6fd;font-weight:600;">Số giấy tờ</th>
+                            <th style="color:#667eea;text-align:left;padding:10px 8px;background:#f3f6fd;font-weight:600;">Số giấy tờ / SĐT</th>
                             <td style="padding:10px 8px;">{{ $staff['papers'] }}</td>
                         </tr>
                         <tr>
@@ -119,7 +119,7 @@
                         @foreach ($customers as $staff)
                         <tr>
                             <td style="padding:10px 8px;">{{ $staff['name'] }}</td>
-                            <td style="padding:10px 8px;">{{ $staff['type'] }}</td>
+                            <td style="padding:10px 8px;">{{ $staff['type'] === 'phone' ? 'Số điện thoại' : $staff['type'] }}</td>
                             <td style="padding:10px 8px;">{{ $staff['papers'] }}</td>
                             <td style="padding:10px 8px;">
                                 @foreach ($staff['areas'] as $area)

@@ -30,22 +30,25 @@ class CustomerResource extends Resource implements HasShieldPermissions
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')
-                    ->Label('Tên khách')
+                    ->label('Tên khách')
                     ->required(),
                 Forms\Components\TextInput::make('papers')
-                    ->Label('Giấy tờ')
+                    ->label('Số điện thoại')
+                    ->placeholder('Nhập số điện thoại')
+                    ->tel()
                     ->required(),
                 Forms\Components\TextInput::make('type')
-                    ->Label('Loại')
+                    ->label('Loại giấy tờ')
+                    ->default('phone')
                     ->required(),
                 // Forms\Components\TextInput::make('area')
                 //     ->Label('Khu vực')
                 //     ->required(),
                 Forms\Components\TextInput::make('license_plate')
-                    ->Label('Biển số')
+                    ->label('Biển số')
                     ->required(),
                 Forms\Components\TextInput::make('note')
-                    ->Label('Ghi chú'),
+                    ->label('Ghi chú'),
             ]);
     }
 
@@ -58,10 +61,10 @@ class CustomerResource extends Resource implements HasShieldPermissions
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('papers')
-                    ->label('Giấy tờ')
+                    ->label('Số điện thoại')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('type')
-                    ->label('Loại')
+                    ->label('Loại giấy tờ')
                     ->searchable(),
                 // Tables\Columns\TextColumn::make('area')
                 //     ->label('Khu vực')

@@ -236,7 +236,7 @@ class ListRegistrations extends ListRecords
                             $registration->customers()->create([
                                 'name' => $data['customer_name'] ?? '',
                                 'papers' => $data['phone'] ?? '',
-                                'type' => 'SDT',
+                                'type' => 'phone',
                                 'areas' => $data['areas'] ?? [],
                                 'license_plate' => $data['bks'] ?? '',
                                 'note' => $data['note'] ?? null,
