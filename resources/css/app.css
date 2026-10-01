@@ -3,7 +3,9 @@
 @tailwind utilities;
 @tailwind variants;
 
-
+html {
+    font-size: 15px !important;
+}
 .table-repeater-header-column {
     background-color: #f3f4f6;
     /* bg-gray-100 */

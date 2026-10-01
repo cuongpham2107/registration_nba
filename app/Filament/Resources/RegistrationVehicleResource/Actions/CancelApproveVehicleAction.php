@@ -38,8 +38,8 @@ class CancelApproveVehicleAction
             ->action(function (RegistrationVehicle $record) {
                 $record->update([
                     'status' => 'reject',
-                    // 'approved_at' => null,
-                    // 'approved_by' => null,
+                    'approved_at' => now(),
+                    'approved_by' => auth()->id(),
                 ]);
 
                 Notification::make()

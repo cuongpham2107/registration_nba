@@ -337,23 +337,35 @@ class RegistrationVehicleResource extends Resource
                 Tables\Columns\TextColumn::make('status')
                     ->label('Trạng thái')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'none' => 'Chưa gửi',
-                        'sent' => 'Cần duyệt',
-                        'approve' => 'Đã phê duyệt',
-                        'entering' => 'Đang vào',
-                        'exited' => 'Đã ra',
-                        'reject' => 'Từ chối',
-                        default => $state,
+                    ->formatStateUsing(function (string $state, RegistrationVehicle $record): string {
+                        if (($record->registerDirectly && $record->registerDirectly->trashed()) || ($record->status === 'approve' && ! $record->registerDirectly)) {
+                            return 'Đã hết hạn';
+                        }
+
+                        return match ($state) {
+                            'none' => 'Chưa gửi',
+                            'sent' => 'Cần duyệt',
+                            'approve' => 'Đã phê duyệt',
+                            'entering' => 'Đang vào',
+                            'exited' => 'Đã ra',
+                            'reject' => 'Từ chối',
+                            default => $state,
+                        };
                     })
-                    ->color(fn (string $state): string => match ($state) {
-                        'none' => 'gray',
-                        'sent' => 'warning',
-                        'approve' => 'success',
-                        'entering' => 'primary',
-                        'exited' => 'info',
-                        'reject' => 'danger',
-                        default => 'gray',
+                    ->color(function (string $state, RegistrationVehicle $record): string {
+                        if (($record->registerDirectly && $record->registerDirectly->trashed()) || ($record->status === 'approve' && ! $record->registerDirectly)) {
+                            return 'danger';
+                        }
+
+                        return match ($state) {
+                            'none' => 'gray',
+                            'sent' => 'warning',
+                            'approve' => 'success',
+                            'entering' => 'primary',
+                            'exited' => 'info',
+                            'reject' => 'danger',
+                            default => 'gray',
+                        };
                     })
                     ->sortable(),
                 Tables\Columns\ToggleColumn::make('is_priority')

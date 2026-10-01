@@ -14,7 +14,7 @@ class Kernel extends ConsoleKernel
     {
         //
         $schedule->command('app:cleanup-none-status-registration-directlies')
-            ->hourly()
+            ->everyTenMinutes()
             ->withoutOverlapping();
     }
 

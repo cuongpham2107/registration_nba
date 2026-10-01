@@ -66,12 +66,9 @@ class RegistrationVehicleForm extends Component implements HasForms
 
     private function loadRegistrations(): void
     {
-        $query = RegistrationVehicle::whereDate('created_at', now()->toDateString())
+        $query = RegistrationVehicle::with(['registerDirectly' => fn ($q) => $q->withTrashed()])
+            ->whereDate('created_at', now()->toDateString())
             ->whereIn('status', ['sent', 'approve'])
-            ->orderByRaw("CASE
-                WHEN status = 'approve' THEN 1
-                WHEN status = 'sent' THEN 2
-            END ASC")
             ->orderBy('created_at', 'desc');
 
         if (! empty($this->searchDriver)) {
@@ -82,6 +79,35 @@ class RegistrationVehicleForm extends Component implements HasForms
         }
 
         $rows = $query->limit(50)->get();
+
+        // Sort rows: 1 - Approve (active), 2 - Sent (pending), 3 - Expired
+        $rows = $rows->sort(function (RegistrationVehicle $a, RegistrationVehicle $b) {
+            $getPriority = function (RegistrationVehicle $r) {
+                $isExpired = ($r->registerDirectly && $r->registerDirectly->trashed())
+                    || ($r->status === 'approve' && ! $r->registerDirectly);
+
+                if ($isExpired) {
+                    return 3;
+                }
+                if ($r->status === 'approve') {
+                    return 1;
+                }
+                if ($r->status === 'sent') {
+                    return 2;
+                }
+
+                return 4;
+            };
+
+            $pA = $getPriority($a);
+            $pB = $getPriority($b);
+
+            if ($pA !== $pB) {
+                return $pA <=> $pB;
+            }
+
+            return $b->created_at <=> $a->created_at;
+        });
 
         $this->registrations = $rows->map(function (RegistrationVehicle $r) {
             // Decode hawb list if present
@@ -97,26 +123,34 @@ class RegistrationVehicleForm extends Component implements HasForms
                 }
             }
 
-            // Map status to label and color classes (approximate Filament badge colors)
-            $statusLabel = match ($r->status) {
-                'none' => 'Chưa gửi',
-                'sent' => 'Chờ phê duyệt',
-                'approve' => 'Đã phê duyệt',
-                'entering' => 'Đang vào',
-                'exited' => 'Đã ra',
-                'reject' => 'Từ chối',
-                default => $r->status,
-            };
+            $isExpired = ($r->registerDirectly && $r->registerDirectly->trashed())
+                || ($r->status === 'approve' && ! $r->registerDirectly);
 
-            $statusColorClass = match ($r->status) {
-                'none' => 'bg-gray-100 text-gray-700',
-                'sent' => 'bg-yellow-100 text-yellow-800',
-                'approve' => 'bg-green-100 text-green-800',
-                'entering' => 'bg-indigo-100 text-indigo-800',
-                'exited' => 'bg-blue-100 text-blue-800',
-                'reject' => 'bg-red-100 text-red-800',
-                default => 'bg-gray-100 text-gray-700',
-            };
+            // Map status to label and color classes (approximate Filament badge colors)
+            if ($isExpired) {
+                $statusLabel = 'Đăng ký đã hết hạn';
+                $statusColorClass = 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
+            } else {
+                $statusLabel = match ($r->status) {
+                    'none' => 'Chưa gửi',
+                    'sent' => 'Chờ phê duyệt',
+                    'approve' => 'Đã phê duyệt',
+                    'entering' => 'Đang vào',
+                    'exited' => 'Đã ra',
+                    'reject' => 'Từ chối',
+                    default => $r->status,
+                };
+
+                $statusColorClass = match ($r->status) {
+                    'none' => 'bg-gray-100 text-gray-700',
+                    'sent' => 'bg-yellow-100 text-yellow-800',
+                    'approve' => 'bg-green-100 text-green-800',
+                    'entering' => 'bg-indigo-100 text-indigo-800',
+                    'exited' => 'bg-blue-100 text-blue-800',
+                    'reject' => 'bg-red-100 text-red-800',
+                    default => 'bg-gray-100 text-gray-700',
+                };
+            }
 
             return [
                 'id' => $r->id,
@@ -124,11 +158,11 @@ class RegistrationVehicleForm extends Component implements HasForms
                 'vehicle_number' => $r->vehicle_number,
                 'hawbs' => $hawbList,
                 'expected_in_at' => $r->expected_in_at ? $r->expected_in_at->format('d/m/Y H:i') : null,
-                'status' => $r->status,
+                'status' => $isExpired ? 'expired' : $r->status,
                 'status_label' => $statusLabel,
                 'status_classes' => $statusColorClass,
             ];
-        })->toArray();
+        })->values()->toArray();
     }
 
     public function mount(): void

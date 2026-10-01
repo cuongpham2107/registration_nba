@@ -287,6 +287,9 @@ class RegisterDirectlyResource extends Resource implements HasShieldPermissions
                     ->label('Số CCCD')
                     ->weight(FontWeight::Bold)
                     ->toggleable(),
+                TextColumn::make('registrationVehicle.driver_phone')
+                    ->label("SĐT")
+                    ->weight(FontWeight::Bold),
                 TextColumn::make('bks')
                     ->label('Biển kiểm soát')
                     ->weight(FontWeight::Bold)

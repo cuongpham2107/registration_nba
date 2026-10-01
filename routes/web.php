@@ -48,3 +48,8 @@ Route::get('/dang-ky-khach/thanh-cong', function () {
 })->name('registration-guest.success');
 
 Route::get('/invoice/download/{registerDirectly}', [InvoiceFee::class, 'download'])->name('invoice.download');
+
+Route::get('/templates/guest-cards-template', function () {
+    return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\GuestCardTemplateExport, 'mau_nhap_the_khach.xlsx');
+})->name('guest-cards.template');
+

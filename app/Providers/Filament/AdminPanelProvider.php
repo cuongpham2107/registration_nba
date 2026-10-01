@@ -41,6 +41,7 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn (): string => UserProfile::getUrl())
                     ->icon('heroicon-o-user-circle'),
             ])
+            ->globalSearch(false)
             ->databaseNotifications()
             ->colors([
                 'primary' => Color::Indigo,

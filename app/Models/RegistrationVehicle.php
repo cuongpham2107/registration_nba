@@ -38,7 +38,7 @@ class RegistrationVehicle extends Model
 
     public function registerDirectly()
     {
-        return $this->belongsTo(RegisterDirectly::class, 'id_registration_directly');
+        return $this->belongsTo(RegisterDirectly::class, 'id_registration_directly')->withTrashed();
     }
 
     public function blacklist()
