@@ -289,9 +289,40 @@ class RegisterDirectlyResource extends Resource implements HasShieldPermissions
                 //     ->label('Số CCCD')
                 //     ->weight(FontWeight::Bold)
                 //     ->toggleable(),
-                TextColumn::make('registrationVehicle.driver_phone')
+                TextColumn::make('phone')
                     ->label("SĐT")
-                    ->getStateUsing(fn (RegisterDirectly $record) => $record->registrationVehicle?->driver_phone ?: $record->papers)
+                    ->alignment(Alignment::Center)
+                    ->getStateUsing(function (RegisterDirectly $record) {
+                        // 1. Nếu bản ghi đến từ RegistrationVehicle (xe tải chở hàng đăng ký qua web)
+                        if ($record->id_registration_vehicle) {
+                            return $record->registrationVehicle?->driver_phone ?: null;
+                        }
+
+                        // 2. Nếu bản ghi đến từ Registration (đơn khách hoặc xe có phí)
+                        if ($record->registration_id && $record->registration) {
+                            $customer = $record->registration->customers
+                                ->first(fn ($c) => $c->papers === $record->papers);
+
+                            if ($customer) {
+                                return $customer->type === 'phone' ? $customer->papers : null;
+                            }
+
+                            if ($record->registration->customers->count() === 1) {
+                                $first = $record->registration->customers->first();
+                                return ($first && $first->type === 'phone') ? $first->papers : null;
+                            }
+
+                            return null;
+                        }
+
+                        // 3. Bản ghi trực tiếp/vãng lai: chỉ hiển thị nếu đúng định dạng SĐT (10-11 số)
+                        if ($record->papers && preg_match('/^(0[35789][0-9]{8}|0[1-9][0-9]{8,9})$/', $record->papers)) {
+                            return $record->papers;
+                        }
+
+                        return null;
+                    })
+                    ->placeholder('-')
                     ->weight(FontWeight::Bold),
                 TextColumn::make('bks')
                     ->label('Biển kiểm soát')
@@ -312,6 +343,7 @@ class RegisterDirectlyResource extends Resource implements HasShieldPermissions
 
                 TextColumn::make('status')
                     ->label('Trạng thái')
+                    ->alignment(Alignment::Center)
                     ->sortable(
                         query: function (Builder $query, string $direction): Builder {
                             $direction = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';

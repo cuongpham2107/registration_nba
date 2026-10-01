@@ -37,10 +37,8 @@ class CustomerResource extends Resource implements HasShieldPermissions
                     ->placeholder('Nhập số điện thoại')
                     ->tel()
                     ->required(),
-                Forms\Components\TextInput::make('type')
-                    ->label('Loại giấy tờ')
-                    ->default('phone')
-                    ->required(),
+                Forms\Components\Hidden::make('type')
+                    ->default('phone'),
                 // Forms\Components\TextInput::make('area')
                 //     ->Label('Khu vực')
                 //     ->required(),
