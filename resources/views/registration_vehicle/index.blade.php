@@ -423,15 +423,6 @@
                 </div>
             </div>
 
-            <div class="form-row form-row-always-2">
-                <div class="form-group">
-                    <label for="driver_id_card">Số CCCD/CMND<span class="required">*</span></label>
-                    <input type="text" id="driver_id_card" name="driver_id_card" required x-model="driverIdCard"
-                        value="{{ old('driver_id_card') }}">
-                    @error('driver_id_card')
-                        <span style="color: #e53e3e; font-size: 12px;">{{ $message }}</span>
-                    @enderror
-                </div>
 
                 <div class="form-group">
                     <label for="driver_phone">Số điện thoại</label>
@@ -523,7 +514,6 @@
             Alpine.data('vehicleForm', () => ({
                 driverName: '',
                 driverPhone: '',
-                driverIdCard: '',
                 vehicleNumber: '',
                 hawbNumber: '',
                 pcs: null,
@@ -541,8 +531,8 @@
 
                 // Return true when required fields are filled and valid
                 isFormComplete() {
-                    // required: driverName, driverIdCard, vehicleNumber, hawbNumber, expectedInAt
-                    const requiredFilled = this.driverName && this.driverIdCard && this.vehicleNumber && this.hawbNumber && this.expectedInAt;
+                    // required: driverName, vehicleNumber, hawbNumber, expectedInAt
+                    const requiredFilled = this.driverName && this.vehicleNumber && this.hawbNumber && this.expectedInAt;
                     // hawbError should be empty AND hawbSuccess must exist (API check passed)
                     const hawbValid = this.hawbError === '' && this.hawbSuccess !== '';
                     return Boolean(requiredFilled) && hawbValid;
@@ -568,7 +558,6 @@
                     // Không lưu hawb_number, expected_in_at để người dùng tự nhập
                     this.$watch('driverName', value => this.saveToStorage());
                     this.$watch('driverPhone', value => this.saveToStorage());
-                    this.$watch('driverIdCard', value => this.saveToStorage());
                     this.$watch('vehicleNumber', value => this.saveToStorage());
                     this.$watch('unitName', value => this.saveToStorage());
                     this.$watch('pcs', value => this.saveToStorage());
@@ -631,7 +620,6 @@
                     // Check if there's old Laravel input first (validation errors)
                     const oldDriverName = '{{ old('driver_name') }}';
                     const oldDriverPhone = '{{ old('driver_phone') }}';
-                    const oldDriverIdCard = '{{ old('driver_id_card') }}';
                     const oldVehicleNumber = '{{ old('vehicle_number') }}';
                     const oldUnitName = '{{ old('name') }}';
                     const oldPcs = '{{ old('pcs') }}';
@@ -644,7 +632,6 @@
                         const data = JSON.parse(saved);
                         this.driverName = data.driverName || '';
                         this.driverPhone = data.driverPhone || '';
-                        this.driverIdCard = data.driverIdCard || '';
                         this.vehicleNumber = data.vehicleNumber || '';
                         this.unitName = data.unitName || '';
                         this.notes = data.notes || '';
@@ -659,7 +646,6 @@
                     // Nếu có đầu vào cũ từ validation errors, hãy sử dụng nó để ghi đè
                     if (oldDriverName) this.driverName = oldDriverName;
                     if (oldDriverPhone) this.driverPhone = oldDriverPhone;
-                    if (oldDriverIdCard) this.driverIdCard = oldDriverIdCard;
                     if (oldVehicleNumber) this.vehicleNumber = oldVehicleNumber;
                     if (oldUnitName) this.unitName = oldUnitName;
                     if (oldPcs) this.pcs = parseInt(oldPcs) || null;
@@ -671,7 +657,6 @@
                     const data = {
                         driverName: this.driverName,
                         driverPhone: this.driverPhone,
-                        driverIdCard: this.driverIdCard,
                         vehicleNumber: this.vehicleNumber,
                         unitName: this.unitName,
                         pcs: this.pcs,

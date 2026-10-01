@@ -130,10 +130,17 @@ class ListRegistrations extends ListRecords
                             TextInput::make('bks')
                                 ->prefixIcon('heroicon-o-truck')
                                 ->label('BKS ô tô')
+                                ->placeholder('Ví dụ: 29C-123.45 hoặc 30A-999.99')
                                 ->columnSpan(2),
-                            TextInput::make('papers')
-                                ->label('Số giấy tờ')
-                                ->placeholder('Số CCCD/CMND/Passport')
+                            TextInput::make('phone')
+                                ->label('Số điện thoại')
+                                ->placeholder('Nhập số điện thoại tài xế')
+                                ->tel()
+                                ->nullable()
+                                ->regex('/^[0-9]{9,11}$/')
+                                ->validationMessages([
+                                    'regex' => 'Số điện thoại không hợp lệ (9 - 11 chữ số).',
+                                ])
                                 ->columnSpan(2),
 
                             DateTimePicker::make('start_date')
@@ -228,8 +235,8 @@ class ListRegistrations extends ListRecords
 
                             $registration->customers()->create([
                                 'name' => $data['customer_name'] ?? '',
-                                'papers' => $data['papers'] ?? '',
-                                'type' => 'CMND',
+                                'papers' => $data['phone'] ?? '',
+                                'type' => 'SDT',
                                 'areas' => $data['areas'] ?? [],
                                 'license_plate' => $data['bks'] ?? '',
                                 'note' => $data['note'] ?? null,

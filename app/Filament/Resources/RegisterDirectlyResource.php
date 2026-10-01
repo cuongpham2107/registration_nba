@@ -66,9 +66,9 @@ class RegisterDirectlyResource extends Resource implements HasShieldPermissions
                         Forms\Components\TextInput::make('name')
                             ->label('Họ và tên')
                             ->required(),
-                        Forms\Components\TextInput::make('papers')
-                            ->label('Số CCCD')
-                            ->numeric(),
+                        // Forms\Components\TextInput::make('papers')
+                        //     ->label('Số CCCD')
+                        //     ->numeric(),
                         Forms\Components\TextInput::make('address')
                             ->label('Địa chỉ')
                             ->hidden(fn (?Model $record) => $record?->type === 'vehicle')
@@ -283,12 +283,13 @@ class RegisterDirectlyResource extends Resource implements HasShieldPermissions
                     })
                     ->weight(FontWeight::Bold)
                     ->toggleable(),
-                TextColumn::make('papers')
-                    ->label('Số CCCD')
-                    ->weight(FontWeight::Bold)
-                    ->toggleable(),
+                // TextColumn::make('papers')
+                //     ->label('Số CCCD')
+                //     ->weight(FontWeight::Bold)
+                //     ->toggleable(),
                 TextColumn::make('registrationVehicle.driver_phone')
                     ->label("SĐT")
+                    ->getStateUsing(fn (RegisterDirectly $record) => $record->registrationVehicle?->driver_phone ?: $record->papers)
                     ->weight(FontWeight::Bold),
                 TextColumn::make('bks')
                     ->label('Biển kiểm soát')

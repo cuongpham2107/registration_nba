@@ -189,13 +189,29 @@ class RegistrationVehicleForm extends Component implements HasForms
 
                 TextInput::make('driver_name')
                     ->label('Tên tài xế')
+                    ->placeholder('Ví dụ: Nguyễn Văn A')
                     ->required()
                     ->live(onBlur: true)
                     ->rules([
                         function () {
                             return function (string $attribute, $value, \Closure $fail) {
-                                $message = $this->validateOffensiveWords('driver_name', $value, 'Tên tài xế');
+                                $trimmed = trim(preg_replace('/\s+/u', ' ', (string) $value));
 
+                                // 1. Kiểm tra chỉ chứa chữ cái tiếng Việt và khoảng trắng
+                                if (! preg_match('/^[\p{L}\s]+$/u', $trimmed)) {
+                                    $fail('Tên tài xế chỉ được chứa chữ cái, không chứa số hoặc ký tự đặc biệt.');
+                                    return;
+                                }
+
+                                // 2. Kiểm tra đủ họ và tên (tối thiểu 2 từ)
+                                $words = explode(' ', $trimmed);
+                                if (count($words) < 2) {
+                                    $fail('Vui lòng nhập đầy đủ cả họ và tên (tối thiểu 2 từ).');
+                                    return;
+                                }
+
+                                // 3. Kiểm tra từ ngữ thô tục / nhạy cảm
+                                $message = $this->validateOffensiveWords('driver_name', $value, 'Tên tài xế');
                                 if ($message !== null) {
                                     $fail($message);
                                 }
@@ -211,27 +227,34 @@ class RegistrationVehicleForm extends Component implements HasForms
                     ])
                     ->maxLength(255)
                     ->columnSpan(2),
-
-                TextInput::make('driver_id_card')
-                    ->label('Số CCCD/CMND')
+                TextInput::make('vehicle_number')
+                    ->label('Biển số xe')
+                    ->placeholder('Ví dụ: 29C-123.45 hoặc 30A-999.99')
                     ->required()
                     ->live(onBlur: true)
                     ->rules([
                         function () {
                             return function (string $attribute, $value, \Closure $fail) {
-                                if ($this->isFieldBlacklisted('driver_id_card', $value)) {
-                                    $fail('Số CCCD/CMND này đang nằm trong danh sách đen.');
+                                // 1. Kiểm tra cấu trúc biển số xe Việt Nam
+                                $cleaned = strtoupper(str_replace([' ', '-', '_', '.'], '', (string) $value));
+                                if (! preg_match('/^[0-9]{2}[A-Z]{1,2}[0-9]{4,5}$/', $cleaned)) {
+                                    $fail('Biển số xe không đúng định dạng (Ví dụ: 29C-12345 hoặc 30A-999.99).');
+                                    return;
+                                }
+
+                                // 2. Kiểm tra danh sách đen
+                                if ($this->isFieldBlacklisted('vehicle_number', $value)) {
+                                    $fail('Biển số xe này đang nằm trong danh sách đen.');
                                 }
                             };
                         },
                     ])
+                    ->extraAttributes(['class' => '!bg-gray-100 dark:!bg-gray-700 dark:!text-white dark:!border-gray-600 uppercase'])
                     ->validationMessages([
-                        'required' => 'Số CCCD/CMND không được để trống.',
+                        'required' => 'Biển số xe không được để trống.',
                     ])
-                    ->extraAttributes(['class' => '!bg-gray-100 dark:!bg-gray-700 dark:!text-white dark:!border-gray-600'])
-                    ->maxLength(255)
+                    ->maxLength(20)
                     ->columnSpan(1),
-
                 TextInput::make('driver_phone')
                     ->label('Số điện thoại')
                     ->tel()
@@ -250,25 +273,7 @@ class RegistrationVehicleForm extends Component implements HasForms
                     ->required()
                     ->columnSpan(1),
 
-                TextInput::make('vehicle_number')
-                    ->label('Biển số xe')
-                    ->required()
-                    ->live(onBlur: true)
-                    ->rules([
-                        function () {
-                            return function (string $attribute, $value, \Closure $fail) {
-                                if ($this->isFieldBlacklisted('vehicle_number', $value)) {
-                                    $fail('Biển số xe này đang nằm trong danh sách đen.');
-                                }
-                            };
-                        },
-                    ])
-                    ->extraAttributes(['class' => '!bg-gray-100 dark:!bg-gray-700 dark:!text-white dark:!border-gray-600'])
-                    ->validationMessages([
-                        'required' => 'Biển số xe không được để trống.',
-                    ])
-                    ->maxLength(255)
-                    ->columnSpan(2),
+                
                 Select::make('fee_id')
                     ->label('Loại xe, trọng tải')
                     ->options(Fee::pluck('ticket_code', 'id'))
@@ -477,7 +482,6 @@ class RegistrationVehicleForm extends Component implements HasForms
                 'secret' => $storedData['secret'] ?? '',
                 'driver_name' => $storedData['driver_name'] ?? '',
                 'driver_phone' => $storedData['driver_phone'] ?? '',
-                'driver_id_card' => $storedData['driver_id_card'] ?? '',
                 // 'vehicle_number' => $storedData['vehicle_number'] ?? '',
                 'vehicle_number' => null,
                 // 'name' => $storedData['name'] ?? '',
@@ -560,10 +564,11 @@ class RegistrationVehicleForm extends Component implements HasForms
             }
         }
 
+        $processedData['driver_id_card'] = null;
+
         $existingRegistrations = RegistrationVehicle::where('name', $processedData['name'])
             ->where('driver_name', $processedData['driver_name'])
             ->where('driver_phone', $processedData['driver_phone'])
-            ->where('driver_id_card', $processedData['driver_id_card'])
             ->where('vehicle_number', $processedData['vehicle_number'])
             ->orderBy('expected_in_at', 'desc')
             ->get();
@@ -688,7 +693,7 @@ class RegistrationVehicleForm extends Component implements HasForms
 
     private function isFieldBlacklisted(string $field, $value): bool
     {
-        if (! in_array($field, ['vehicle_number', 'driver_phone', 'driver_id_card'], true)) {
+        if (! in_array($field, ['vehicle_number', 'driver_phone'], true)) {
             return false;
         }
 
@@ -742,9 +747,6 @@ class RegistrationVehicleForm extends Component implements HasForms
             return preg_replace('/\D+/', '', $normalizedValue) ?? '';
         }
 
-        if ($field === 'driver_id_card') {
-            return strtoupper(preg_replace('/[^A-Za-z0-9]+/', '', $normalizedValue) ?? '');
-        }
 
         // Default: normalize text fields (names, notes) to lowercase and collapse whitespace
         $normalizedValue = mb_strtolower($normalizedValue);
@@ -756,7 +758,6 @@ class RegistrationVehicleForm extends Component implements HasForms
     private function getBlacklistedFields(array $processedData): array
     {
         $fieldLabels = [
-            'driver_id_card' => 'Số CCCD/CMND',
             'driver_phone' => 'Số điện thoại',
             'vehicle_number' => 'Biển số xe',
         ];

@@ -270,7 +270,6 @@
             const storageData = {
                 driver_name: data.driver_name || '',
                 driver_phone: data.driver_phone || '',
-                driver_id_card: data.driver_id_card || '',
                 vehicle_number: data.vehicle_number || '',
                 name: data.name || '',
                 notes: data.notes || '',
@@ -284,9 +283,12 @@
         function loadStoredData() {
             const data = getStoredVehicleFormData() || {};
 
-            // Clean up old format - remove hawb_number if exists
+            // Clean up old format - remove hawb_number and driver_id_card if exists
             if (data.hawb_number !== undefined) {
                 delete data.hawb_number;
+            }
+            if (data.driver_id_card !== undefined) {
+                delete data.driver_id_card;
             }
 
             if (!data.secret) {

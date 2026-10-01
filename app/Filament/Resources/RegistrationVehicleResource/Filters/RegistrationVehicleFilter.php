@@ -24,7 +24,7 @@ class RegistrationVehicleFilter extends Filter
             ->form([
                 TextInput::make('search')
                     ->label('Tìm kiếm')
-                    ->placeholder('Tên tài xế, CMND, biển số xe, số Hawb...'),
+                    ->placeholder('Tên tài xế, biển số xe, số Hawb...'),
                 Select::make('status')
                     ->label('Trạng thái')
                     ->options([

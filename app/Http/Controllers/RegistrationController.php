@@ -127,7 +127,6 @@ class RegistrationController extends Controller
 
             // Kiểm tra xem đã có bản ghi nào với cùng thông tin trong vòng 5 phút (tăng từ 1 phút)
             $duplicateCheck = RegisterDirectly::where('name', $registration->driver_name.' | '.$registration->name)
-                ->where('papers', $registration->driver_id_card ?? '')
                 ->where('bks', $registration->vehicle_number ?? '')
                 ->where('created_at', '>=', now()->subMinutes(5))
                 ->first();
@@ -185,7 +184,7 @@ class RegistrationController extends Controller
             'name' => 'nullable|string|max:255',
             'driver_name' => 'required|string|max:255',
             'driver_phone' => 'nullable|string|max:20',
-            'driver_id_card' => 'required|string|max:255',
+            'driver_id_card' => 'nullable|string|max:255',
             'vehicle_number' => 'required|string|max:255',
             'hawb_number' => 'required|string|max:255',
             'pcs' => 'nullable|integer',
@@ -195,7 +194,6 @@ class RegistrationController extends Controller
             'driver_name.required' => 'Tên tài xế là bắt buộc.',
             'driver_name.string' => 'Tên tài xế phải là chuỗi ký tự.',
             'driver_name.max' => 'Tên tài xế không được vượt quá 255 ký tự.',
-            'driver_id_card.required' => 'CCCD/CMND tài xế là bắt buộc.',
             'driver_id_card.string' => 'CCCD/CMND tài xế phải là chuỗi ký tự.',
             'driver_id_card.max' => 'CCCD/CMND tài xế không được vượt quá 255 ký tự.',
             'vehicle_number.required' => 'Biển số xe là bắt buộc.',
@@ -214,7 +212,6 @@ class RegistrationController extends Controller
         $existingRegistration = RegistrationVehicle::where('name', $validated['name'])
             ->where('driver_name', $validated['driver_name'])
             ->where('driver_phone', $validated['driver_phone'])
-            ->where('driver_id_card', $validated['driver_id_card'])
             ->where('vehicle_number', $validated['vehicle_number'])
             ->where('hawb_number', $validated['hawb_number'])
             // ->where('pcs', $validated['pcs'])

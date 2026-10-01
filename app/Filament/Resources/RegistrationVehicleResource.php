@@ -53,18 +53,19 @@ class RegistrationVehicleResource extends Resource
                     TextInput::make('driver_name')
                         ->label('Tên tài xế')
                         ->required()
-                        ->maxLength(255),
+                        ->maxLength(255)
+                        ->columnSpanFull(),
                     TextInput::make('driver_phone')
                         ->label('Số điện thoại')
                         ->required()
                         ->maxLength(20),
 
-                    TextInput::make('driver_id_card')
-                        ->label('Số CMND/CCCD')
-                        ->required()
-                        ->maxLength(255),
+                    // TextInput::make('driver_id_card')
+                    //     ->label('Số CMND/CCCD')
+                    //     ->maxLength(255),
                     TextInput::make('vehicle_number')
                         ->label('Biển số xe')
+                        ->placeholder('Ví dụ: 29C-123.45 hoặc 30A-999.99')
                         ->required()
                         ->maxLength(255),
                     // fee
@@ -258,6 +259,7 @@ class RegistrationVehicleResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('driver_id_card')
                     ->label('Số CMND/CCCD')
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),
                 Tables\Columns\TextColumn::make('vehicle_number')
                     ->label('Biển số xe')

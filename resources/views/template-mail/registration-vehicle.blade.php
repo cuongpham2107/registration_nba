@@ -55,10 +55,12 @@
                     <th style="color:#667eea;text-align:left;padding:10px 8px;background:#f3f6fd;font-weight:600;">Số điện thoại</th>
                     <td style="padding:10px 8px;">{{ $registration->driver_phone }}</td>
                 </tr>
+                @if(!empty($registration->driver_id_card))
                 <tr>
                     <th style="color:#667eea;text-align:left;padding:10px 8px;background:#f3f6fd;font-weight:600;">Số CMND/CCCD</th>
                     <td style="padding:10px 8px;">{{ $registration->driver_id_card }}</td>
                 </tr>
+                @endif
                 <tr>
                     <th style="color:#667eea;text-align:left;padding:10px 8px;background:#f3f6fd;font-weight:600;">Biển số xe</th>
                     <td style="padding:10px 8px;">{{ $registration->vehicle_number }}</td>
