@@ -75,7 +75,7 @@ class GuestCardResource extends Resource
                     ->copyable()
                     ->copyMessage('Đã sao chép'),
                 Tables\Columns\TextColumn::make('issued_at')
-                    ->label('Hết hạn')
+                    ->label('Ngày cấp')
                     ->date('d/m/Y')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('issue_area')
