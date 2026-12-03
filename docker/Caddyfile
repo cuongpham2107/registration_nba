@@ -1,0 +1,30 @@
+{
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$CADDY_SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Laravel Reverb WebSocket & Pusher-compatible API routes
+	@reverb {
+		path /app /app/* /apps /apps/*
+	}
+	handle @reverb {
+		reverse_proxy reverb:8080
+	}
+
+	# Main Laravel application served by Laravel Octane (FrankenPHP)
+	handle {
+		reverse_proxy app:8000
+	}
+}

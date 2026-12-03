@@ -71,13 +71,13 @@ class RegistrationGuestForm extends Component implements HasForms
         if (! empty($this->searchGuest)) {
             $search = trim($this->searchGuest);
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%'.$search.'%')
-                    ->orWhere('bks', 'like', '%'.$search.'%')
-                    ->orWhere('purpose', 'like', '%'.$search.'%')
+                $q->whereSearch('name', $search)
+                    ->orWhereSearch('bks', $search)
+                    ->orWhereSearch('purpose', $search)
                     ->orWhereHas('customers', function ($cq) use ($search) {
-                        $cq->where('name', 'like', '%'.$search.'%')
-                            ->orWhere('papers', 'like', '%'.$search.'%')
-                            ->orWhere('license_plate', 'like', '%'.$search.'%');
+                        $cq->whereSearch('name', $search)
+                            ->orWhereSearch('papers', $search)
+                            ->orWhereSearch('license_plate', $search);
                     });
             });
         }

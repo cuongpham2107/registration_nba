@@ -25,8 +25,8 @@ return [
             'wssPort' => env('VITE_REVERB_PORT'),
             'authEndpoint' => '/broadcasting/auth',
             'disableStats' => true,
-            'encrypted' => true,
-            'forceTLS' => false,
+            'encrypted' => env('VITE_REVERB_SCHEME', 'https') === 'https',
+            'forceTLS' => env('VITE_REVERB_SCHEME', 'https') === 'https',
         ],
 
     ],

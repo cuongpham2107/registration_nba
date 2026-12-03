@@ -67,11 +67,11 @@ class InvoiceFilter extends Filter
                     ->when(
                         $data['search'] ?? null,
                         fn (Builder $query, $search): Builder => $query->where(function ($query) use ($search) {
-                            return $query->where('invoice_code', 'like', "%{$search}%")
-                                ->orWhere('normalized_license_plate', 'like', "%{$search}%")
+                            return $query->whereSearch('invoice_code', $search)
+                                ->orWhereSearch('normalized_license_plate', $search)
                                 ->orWhereHas('registerDirectly', function ($query) use ($search) {
-                                    $query->where('name', 'like', "%{$search}%")
-                                        ->orWhere('bks', 'like', "%{$search}%");
+                                    $query->whereSearch('name', $search)
+                                        ->orWhereSearch('bks', $search);
                                 });
                         })
                     )

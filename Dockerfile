@@ -1,97 +1,106 @@
-# Giai đoạn 1: Build PHP dependencies
-FROM php:8.4-fpm as vendor
+# Stage 1: Install PHP dependencies (Composer)
+FROM composer:2 AS vendor
 
-WORKDIR /var/www/html
+WORKDIR /app
 
-# Cài đặt system dependencies
-RUN apt-get update && apt-get install -y \
-    git \
-    unzip \
-    libpq-dev \
-    libicu-dev \
-    libpng-dev \
-    libjpeg-dev \
-    libfreetype6-dev \
-    libzip-dev
-
-# Cài đặt PHP extensions
-RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) gd pdo_mysql intl zip pcntl
-
-# Cài đặt Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# Copy composer files
 COPY composer.json composer.lock ./
-
-# Cài đặt dependencies
 RUN composer install \
-    --no-interaction \
-    --no-plugins \
-    --no-scripts \
     --no-dev \
-    --prefer-dist
+    --no-interaction \
+    --no-progress \
+    --no-scripts \
+    --prefer-dist \
+    --ignore-platform-reqs
 
-# Giai đoạn 2: Build frontend assets
-FROM oven/bun:1.1 as frontend
+# Stage 2: Build frontend assets (Vite + Tailwind + Filament theme)
+FROM node:20-alpine AS frontend
 
-WORKDIR /var/www/html
+WORKDIR /app
 
-# Copy package files
-COPY package.json bun.lock ./
-# Nếu không có bun.lock thì dùng package.json
-# COPY package.json ./
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 
-# Cài đặt dependencies bằng bun
-RUN bun install
+COPY package.json package-lock.json* ./
+RUN npm ci || npm install
 
-# Copy vendor từ stage trước để Vite có thể resolve Filament assets
-COPY --from=vendor /var/www/html/vendor ./vendor
+COPY vite.config.js tailwind.config.js postcss.config.js ./
+COPY resources ./resources
+COPY public ./public
+COPY app ./app
+COPY config ./config
+COPY routes ./routes
+COPY --from=vendor /app/vendor ./vendor
 
-# Copy source code và build
-COPY . .
-RUN bun run build
+ARG VITE_APP_NAME="ASG"
+ARG VITE_REVERB_APP_KEY=""
+ARG VITE_REVERB_HOST=""
+ARG VITE_REVERB_PORT="8021"
+ARG VITE_REVERB_SCHEME="http"
+ARG VITE_PUSHER_APP_KEY=""
+ARG VITE_PUSHER_HOST=""
+ARG VITE_PUSHER_PORT="443"
+ARG VITE_PUSHER_SCHEME="https"
+ARG VITE_PUSHER_APP_CLUSTER="sa1"
 
-# Giai đoạn 3: Final runtime image
-FROM php:8.4-fpm
+ENV VITE_APP_NAME=${VITE_APP_NAME} \
+    VITE_REVERB_APP_KEY=${VITE_REVERB_APP_KEY} \
+    VITE_REVERB_HOST=${VITE_REVERB_HOST} \
+    VITE_REVERB_PORT=${VITE_REVERB_PORT} \
+    VITE_REVERB_SCHEME=${VITE_REVERB_SCHEME} \
+    VITE_PUSHER_APP_KEY=${VITE_PUSHER_APP_KEY} \
+    VITE_PUSHER_HOST=${VITE_PUSHER_HOST} \
+    VITE_PUSHER_PORT=${VITE_PUSHER_PORT} \
+    VITE_PUSHER_SCHEME=${VITE_PUSHER_SCHEME} \
+    VITE_PUSHER_APP_CLUSTER=${VITE_PUSHER_APP_CLUSTER}
 
-WORKDIR /var/www/html
+RUN npm run build
 
-# Cài đặt system dependencies cho runtime
-RUN apt-get update && apt-get install -y \
-    libpng-dev \
-    libjpeg-dev \
-    libfreetype6-dev \
-    libzip-dev \
-    libicu-dev \
-    zip \
+# Stage 3: Production runtime with FrankenPHP (PHP 8.3) for Laravel Octane & Reverb
+FROM dunglas/frankenphp:1-php8.3
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
-    git \
-    nginx \
-    supervisor \
-    && apt-get clean && rm -rf /var/www/html/*
+    curl \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && install-php-extensions \
+        pdo_pgsql \
+        pgsql \
+        intl \
+        zip \
+        gd \
+        bcmath \
+        pcntl \
+        sockets \
+        exif \
+        opcache \
+        redis
 
-# Cài đặt PHP extensions
-RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) gd pdo_mysql intl zip pcntl
-
-# Copy source code và vendor từ các giai đoạn trước
-COPY --from=vendor /var/www/html/vendor ./vendor
-COPY --from=frontend /var/www/html/public/build ./public/build
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=vendor /app/vendor ./vendor
 COPY . .
+COPY --from=frontend /app/public/build ./public/build
 
-# Thiết lập quyền truy cập cho storage và bootstrap/cache
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+# Optimize autoloader, discover packages, and publish Filament & Octane assets
+RUN composer dump-autoload --optimize --no-dev --no-interaction \
+    && APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= php artisan package:discover --ansi \
+    && APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= php artisan filament:assets --ansi \
+    && (test -f config/octane.php || cp vendor/laravel/octane/config/octane.php config/octane.php)
 
-# Copy cấu hình Nginx và PHP
-COPY .docker/nginx/conf.d/app.conf /etc/nginx/sites-available/default
-COPY .docker/php/local.ini /usr/local/etc/php/conf.d/local.ini
-COPY .docker/supervisor/reverb.conf /etc/supervisor/conf.d/reverb.conf
+COPY docker/php.ini /usr/local/etc/php/conf.d/99-app.ini
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
-# Copy entrypoint script
-COPY .docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh \
+    && mkdir -p storage/framework/cache/data \
+                storage/framework/sessions \
+                storage/framework/views \
+                storage/logs \
+                storage/app/public \
+                bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
 
-EXPOSE 80
+EXPOSE 8000 8080
 
-ENTRYPOINT ["entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["php", "artisan", "octane:start", "--server=frankenphp", "--host=0.0.0.0", "--port=8000", "--workers=4", "--max-requests=500"]

@@ -66,9 +66,9 @@ class ListFilterRegisterDirectly extends Filter
                     ->when(
                         $data['search'],
                         fn (Builder $query, $search): Builder => $query->where(function ($query) use ($search) {
-                            return $query->where('name', 'like', "%{$search}%")
-                                        ->orWhere('papers', 'like', "%{$search}%")
-                                        ->orWhere('bks', 'like', "%{$search}%");
+                            return $query->whereSearch('name', $search)
+                                ->orWhereSearch('papers', $search)
+                                ->orWhereSearch('bks', $search);
                         }),
                     )
                     ->when(

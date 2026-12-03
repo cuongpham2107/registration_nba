@@ -72,9 +72,10 @@ class RegistrationVehicleForm extends Component implements HasForms
             ->orderBy('created_at', 'desc');
 
         if (! empty($this->searchDriver)) {
-            $query->where(function ($q) {
-                $q->where('driver_name', 'like', '%'.$this->searchDriver.'%')
-                    ->orWhere('vehicle_number', 'like', '%'.$this->searchDriver.'%');
+            $search = trim($this->searchDriver);
+            $query->where(function ($q) use ($search) {
+                $q->whereSearch('driver_name', $search)
+                    ->orWhereSearch('vehicle_number', $search);
             });
         }
 

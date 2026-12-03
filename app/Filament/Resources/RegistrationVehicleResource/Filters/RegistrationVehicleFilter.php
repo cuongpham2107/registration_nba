@@ -59,11 +59,11 @@ class RegistrationVehicleFilter extends Filter
                     ->when(
                         $data['search'],
                         fn (Builder $query, $search): Builder => $query->where(function ($query) use ($search) {
-                            return $query->where('driver_name', 'like', "%{$search}%")
-                                ->orWhere('driver_id_card', 'like', "%{$search}%")
-                                ->orWhere('vehicle_number', 'like', "%{$search}%")
-                                ->orWhere('hawb_number', 'like', "%{$search}%")
-                                ->orWhere('name', 'like', "%{$search}%");
+                            return $query->whereSearch('driver_name', $search)
+                                ->orWhereSearch('driver_id_card', $search)
+                                ->orWhereSearch('vehicle_number', $search)
+                                ->orWhereSearch('hawb_number', $search)
+                                ->orWhereSearch('name', $search);
                         }),
                     )
                     ->when(

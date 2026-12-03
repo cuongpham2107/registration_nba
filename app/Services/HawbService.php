@@ -47,7 +47,7 @@ class HawbService
         }
 
         try {
-            $url = "https://wh-nba.asgl.net.vn/api/check-in/hawb?search={$hawbNumber}";
+            $url = "https://cn2.asgl.net.vn/api/check-in/hawb?search={$hawbNumber}";
             $response = Http::withHeaders([
                 'Authorization' => "Bearer {$token}",
                 'Accept' => 'application/json',

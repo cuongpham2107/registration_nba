@@ -36,7 +36,7 @@ return [
             'secret' => env('REVERB_APP_SECRET'),
             'app_id' => env('REVERB_APP_ID'),
             'options' => [
-                'host' => env('REVERB_SERVER_HOST', '127.0.0.1'),
+                'host' => env('REVERB_INTERNAL_HOST', env('REVERB_SERVER_HOST', '127.0.0.1')),
                 'port' => env('REVERB_SERVER_PORT', 8080),
                 'scheme' => 'http',
                 'useTLS' => false,
