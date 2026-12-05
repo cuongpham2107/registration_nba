@@ -23,7 +23,7 @@
                 this.isLoading = true;
                 
                 try {
-                    const response = await fetch(`https://wh-nba.asgl.net.vn/api/check-in/hawb?search=${encodeURIComponent(query)}`);
+                    const response = await fetch(`https://cn2.asgl.net.vn/api/check-in/hawb?search=${encodeURIComponent(query)}`);
                     const data = await response.json();
                     
                     if (data && data.success && data.data && data.data.hawb && Array.isArray(data.data.hawb)) {

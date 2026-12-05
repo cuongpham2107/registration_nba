@@ -70,7 +70,7 @@ class HawbService
     public static function getListAgentApi(): array
     {
         try {
-            $response = Http::timeout(10)->get('https://wh-nba.asgl.net.vn/api/list-agent');
+            $response = Http::timeout(10)->get('https://cn2.asgl.net.vn/api/list-agent');
             $data = $response->json();
             // dd($data);
             if (($data['success'] ?? false)) {
